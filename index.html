@@ -113,7 +113,8 @@
     </div>
     <div id="autoPanel" class="panel" hidden>
       <button id="autoBtn" class="autoBtn">Folgen starten</button>
-      <p class="hint" style="text-align:center">Der Wagen folgt automatisch. STOPP hält jederzeit an.<br>
+      <p class="hint" style="text-align:center">Der Wagen folgt automatisch, auch wenn die App geschlossen wird.<br>
+        STOPP hält an, solange das Handy verbunden ist. Beim erneuten Verbinden hält er an.<br>
         Wird kein Ziel erkannt, bleibt er stehen.</p>
     </div>
     <div class="readout"><span id="rdXY">X 0 · Y 0</span><span id="rdLast">–</span></div>
@@ -487,9 +488,11 @@
   // regelmäßig senden – dient zugleich als Lebenszeichen für den Failsafe am Arduino
   setInterval(() => sendJoy(false), SEND_INTERVAL_MS);
 
-  // Wenn die App in den Hintergrund geht: anhalten
+  // Wenn die App in den Hintergrund geht: Joystick und Einzelmotor-Test anhalten.
+  // Auto-Folgen laeuft weiter (der Wagen merkt sich "Folgen aktiv" und folgt auch ohne Handy,
+  // bis STOPP kommt oder der Tag verloren geht).
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { testStop(); if (autoOn) setAuto(false); activePointer = null; resetKnob(); sendJoy(true); }
+    if (document.hidden) { testStop(); activePointer = null; resetKnob(); if (!autoOn) sendJoy(true); }
   });
 })();
 </script>
